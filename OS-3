@@ -1,0 +1,17 @@
+n = int(input("Enter n: "))
+at = [int(input("AT: ")) for _ in range(n)]
+bt = [int(input("BT: ")) for _ in range(n)]
+
+time = total_wt = total_tat = 0
+
+print("P\tWT\tTAT")
+for i in range(n):
+    time = max(time, at[i]) + bt[i]
+    tat = time - at[i]
+    wt = tat - bt[i]
+    total_wt += wt
+    total_tat += tat
+    print(i + 1, "\t", wt, "\t", tat)
+
+print("Avg WT:", total_wt / n)
+print("Avg TAT:", total_tat / n)
