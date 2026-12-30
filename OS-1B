@@ -1,0 +1,23 @@
+from multiprocessing import Process, Pipe
+
+def child(conn):
+    n = conn.recv()
+    res = [len(n), sum(n), sum(n)/len(n), min(n), max(n)]
+    conn.send(res)
+
+if __name__ == "__main__":
+    p1, p2 = Pipe()
+    p = Process(target=child, args=(p2,))
+    p.start()
+
+    nums = [12, 18, 24, 30, 36]
+    p1.send(nums)
+    ans = p1.recv()
+
+    print("Count:", ans[0])
+    print("Sum:", ans[1])
+    print("Average:", ans[2])
+    print("Minimum:", ans[3])
+    print("Maximum:", ans[4])
+
+    p.join()
