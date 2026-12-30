@@ -1,0 +1,29 @@
+n = int(input("Enter n: "))
+at = [int(input("AT: ")) for _ in range(n)]
+bt = [int(input("BT: ")) for _ in range(n)]
+
+done = [False] * n
+time = total_wt = total_tat = 0
+
+print("P\tWT\tTAT")
+for _ in range(n):
+    ready = [i for i in range(n) if not done[i] and at[i] <= time]
+    if not ready:
+        time = min(at[i] for i in range(n) if not done[i])
+        ready = [i for i in range(n) if not done[i] and at[i] <= time]
+
+    p = ready[0]
+    for i in ready:
+        if bt[i] < bt[p]:
+            p = i
+
+    time += bt[p]
+    tat = time - at[p]
+    wt = tat - bt[p]
+    done[p] = True
+    total_wt += wt
+    total_tat += tat
+    print(p + 1, "\t", wt, "\t", tat)
+
+print("Avg WT:", total_wt / n)
+print("Avg TAT:", total_tat / n)
