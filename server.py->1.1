@@ -1,0 +1,56 @@
+import socket
+import json
+
+HOST = "127.0.0.1"
+PORT = 65432
+
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+    server_socket.bind((HOST, PORT))
+    server_socket.listen()
+    print(f"Server listening on {HOST}:{PORT}...")
+
+    conn, addr = server_socket.accept()
+    with conn:
+        print(f"Connected by {addr}")
+
+        # Receive data from client
+        data = conn.recv(1024).decode("utf-8")
+        numbers = json.loads(data)
+        print(f"Received data from client: {numbers}")
+
+        # Perform calculations
+        result = {
+            "count": len(numbers),
+            "sum": sum(numbers),
+            "average": round(sum(numbers) / len(numbers), 2),
+            "min": min(numbers),
+            "max": max(numbers)
+        }
+
+        # Send calculated result back to client
+        conn.sendall(json.dumps(result).encode("utf-8"))
+        print("Sent calculated results back to client.")
+        ---------------------------------------------------------------
+        import socket
+import json
+
+HOST = "127.0.0.1"
+PORT = 65432
+
+numbers = [10, 25, 30, 45, 50]
+
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+    client_socket.connect((HOST, PORT))
+    print(f"Sending numbers to server: {numbers}")
+
+    # Send data as JSON
+    client_socket.sendall(json.dumps(numbers).encode("utf-8"))
+
+    # Receive and parse result
+    response = client_socket.recv(1024).decode("utf-8")
+    result = json.loads(response)
+
+    print("\n--- Calculated Result from Server ---")
+    for key, value in result.items():
+        print(f"{key.capitalize()}: {value}")
+
