@@ -1,0 +1,46 @@
+class TaskA extends Thread {
+    public void run() {
+        System.out.println("Thread Class running");
+    }
+}
+
+class TaskB implements Runnable {
+    public void run() {
+        System.out.println("Runnable Interface running");
+    }
+}
+
+public class SimpleThreadDemo extends Thread {
+    static int unsafe = 0;
+    static int safe = 0;
+
+    static synchronized void incSafe() {
+        safe++;
+    }
+
+    public void run() {
+        for (int i = 0; i < 5000; i++) {
+            unsafe++;
+            incSafe();
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        // 1. Thread & Runnable
+        TaskA t1 = new TaskA();
+        Thread t2 = new Thread(new TaskB());
+        t1.start();
+        t2.start();
+
+        // 2. Race Condition vs Synchronized
+        SimpleThreadDemo w1 = new SimpleThreadDemo();
+        SimpleThreadDemo w2 = new SimpleThreadDemo();
+        w1.start();
+        w2.start();
+        w1.join();
+        w2.join();
+
+        System.out.println("Without sync: " + unsafe);
+        System.out.println("With sync: " + safe);
+    }
+}
