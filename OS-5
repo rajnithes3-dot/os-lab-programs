@@ -1,0 +1,50 @@
+import java.util.concurrent.Semaphore;
+
+class Buffer {
+    int item;
+    Semaphore empty = new Semaphore(1);
+    Semaphore full = new Semaphore(0);
+
+    void produce(int x) throws Exception {
+        empty.acquire();
+        item = x;
+        System.out.println("Producer produced: " + item);
+        full.release();
+    }
+
+    void consume() throws Exception {
+        full.acquire();
+        System.out.println("Consumer consumed: " + item);
+        empty.release();
+    }
+}
+
+class Producer extends Thread {
+    Buffer b;
+    Producer(Buffer b) { this.b = b; }
+
+    public void run() {
+        try {
+            for (int i = 1; i <= 5; i++) b.produce(i);
+        } catch (Exception e) {}
+    }
+}
+
+class Consumer extends Thread {
+    Buffer b;
+    Consumer(Buffer b) { this.b = b; }
+
+    public void run() {
+        try {
+            for (int i = 1; i <= 5; i++) b.consume();
+        } catch (Exception e) {}
+    }
+}
+
+public class ProducerConsumerSemaphore {
+    public static void main(String[] args) {
+        Buffer b = new Buffer();
+        new Producer(b).start();
+        new Consumer(b).start();
+    }
+}
